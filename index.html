@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Habitudes</title>
+<meta name="claude:search" content="Application de suivi d’habitudes façon Loop Habit Tracker, en thème sombre. Les habitudes se rangent dans des dossiers repliables comme sur Notion. Chaque habitude est de type oui/non ou mesurable (quantité), avec calendrier, meilleures séries et fréquence par jour de semaine, modifiables jour par jour.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#000;--fg:#f2f2f2;--mut:#8a8a8a;--card:#1c1c1c;--cell:#262626;--line:#222;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#fafafa;--fg:#161616;--mut:#707070;--card:#fff;--cell:#e6e6e6;--line:#e4e4e4;color-scheme:light}}
+:root[data-theme="dark"]{--bg:#000;--fg:#f2f2f2;--mut:#8a8a8a;--card:#1c1c1c;--cell:#262626;--line:#222}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.3 "Roboto","Segoe UI",system-ui,sans-serif}
+#app{max-width:560px;margin:0 auto;padding:0 14px 90px}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 0 10px}
+h1{font-size:30px;margin:0;font-weight:500}
+h2{font-size:22px;margin:26px 0 12px;font-weight:400}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:8px 10px;border-radius:10px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #7dd3e8;outline-offset:1px}
+header button{font-size:24px}
+.row{display:grid;grid-template-columns:1fr repeat(4,56px);align-items:center;min-height:60px}
+.cols{color:var(--mut);font-size:14px;text-align:center;font-weight:500;padding-top:6px}
+.cols span{text-transform:uppercase}
+.folder{display:flex;align-items:center;gap:8px;padding:14px 4px 6px;margin-top:8px;border-top:1px solid var(--line);cursor:pointer;font-weight:500;font-size:18px}
+.folder small{color:var(--mut);font-weight:400}
+.folder .sp{flex:1}
+.chev{display:inline-block;width:16px;transition:transform .15s;color:var(--mut)}
+.shut .chev{transform:rotate(-90deg)}
+.name{display:flex;align-items:center;gap:12px;font-size:18px;cursor:pointer;padding:12px 4px;min-width:0}
+.name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.in{padding-left:18px}
+.ring{flex:none;width:26px;height:26px;border-radius:50%;background:conic-gradient(var(--c) var(--p),#3a3a3a 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 0);mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 0)}
+.cell{text-align:center;cursor:pointer;color:#555;font-size:26px;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.cell.ok{color:var(--c)}
+.cell b{font-size:24px;font-weight:500}
+.cell small{font-size:12px;color:var(--mut);margin-top:2px}
+.empty{color:var(--mut);text-align:center;padding:60px 20px}
+.back{display:flex;align-items:center;gap:14px;padding:16px 0 4px}
+.back h1{flex:1;font-size:26px}
+.back button{font-size:22px}
+.sec{font-size:24px;margin:28px 0 12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.stats div{background:var(--card);border-radius:12px;padding:12px 4px}
+.stats b{display:block;font-size:22px;font-weight:500}
+.stats small{color:var(--mut);font-size:12px}
+.calw{display:flex;gap:8px}
+.cal{display:grid;grid-template-rows:repeat(7,26px);grid-auto-flow:column;grid-auto-columns:26px;gap:3px;overflow-x:auto;flex:1;padding-bottom:6px}
+.cal i{font-style:normal;font-size:10px;display:flex;align-items:center;justify-content:center;border-radius:5px;background:var(--cell);color:var(--mut);cursor:pointer}
+.cal i.on{color:#000;font-weight:600}
+.cal i.off{background:none;cursor:default}
+.wd{display:grid;grid-template-rows:repeat(7,26px);gap:3px;color:var(--mut);font-size:12px;align-items:center}
+.str{display:grid;grid-template-columns:78px 1fr 78px;gap:8px;align-items:center;margin:5px 0;font-size:13px;color:var(--mut)}
+.str span:last-child{text-align:left}.str span:first-child{text-align:right}
+.bar{height:26px;border-radius:5px;display:flex;align-items:center;justify-content:center;color:#000;font-weight:600;font-size:14px;min-width:30px}
+.freq{display:grid;grid-template-columns:repeat(12,1fr) 34px;align-items:center;row-gap:0}
+.freq>div{height:34px;display:flex;align-items:center;justify-content:center;border-top:1px solid var(--line)}
+.freq u{display:block;border-radius:50%;background:var(--c)}
+.freq .l{color:var(--mut);font-size:13px;border:0;height:20px}
+.freq .d{justify-content:flex-start;color:var(--mut);font-size:13px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.md{background:var(--card);width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom,0px));max-height:92%;overflow:auto;border:1px solid var(--line)}
+.md h3{margin:0 0 14px;font-size:20px;font-weight:500}
+.md p{color:var(--mut);margin:0 0 12px}
+input,select{width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 10px}
+.seg{display:flex;gap:6px;margin-bottom:10px}
+.seg button{flex:1;background:var(--bg);border:1px solid var(--line)}
+.seg button.sel{border-color:var(--fg);font-weight:600}
+.sw{display:flex;gap:10px;margin:4px 0 14px;flex-wrap:wrap}
+.sw b{width:34px;height:34px;border-radius:50%;cursor:pointer;border:3px solid transparent}
+.sw b.sel{border-color:var(--fg)}
+.act{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+.act .pri{background:var(--fg);color:var(--bg);font-weight:600;padding:10px 18px}
+.act .dng{color:#ff6b6b;margin-right:auto}
+.list button{display:block;width:100%;text-align:left;padding:14px 8px;font-size:17px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const K="habits-v1";
+const COLORS=["#7dd3e8","#ff9e7a","#d48fe0","#6fb4ff","#ffd966","#7ee08a","#ff7a9c","#c4c4c4"];
+const uid=()=>Math.random().toString(36).slice(2,9);
+const pad=n=>String(n).padStart(2,"0");
+const key=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const P=k=>new Date(k+"T12:00:00");
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const now=()=>{const d=new Date();d.setHours(12,0,0,0);return d};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fd=(k,o)=>P(k).toLocaleDateString("fr-FR",o);
+let S=null;
+try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!S||!S.habits){
+  const f=["Sport","Nutrition","Bien-être"].map(n=>({id:uid(),name:n,open:true}));
+  const h=(n,fo,t,c,u,g)=>({id:uid(),name:n,type:t,unit:u||"",target:g||1,color:COLORS[c],folder:f[fo].id});
+  S={folders:f,logs:{},habits:[h("Course",0,"bool",1),h("Muscu",0,"bool",1),h("Protéine",1,"num",2,"g",120),h("Eau 2 L",1,"bool",3),h("Sommeil",2,"num",0,"h",8),h("Douche froide",2,"bool",5)]};
+}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+let view={n:"home"};
+const val=(h,k)=>(S.logs[h.id]||{})[k];
+const done=(h,k)=>{const v=val(h,k);return v!=null&&v>=(h.type=="bool"?1:h.target)};
+function setVal(h,k,v){
+  const l=S.logs[h.id]=S.logs[h.id]||{};
+  if(v===null||v===""||isNaN(v)||(h.type=="bool"&&!v))delete l[k];else l[k]=Number(v);
+  save();
+}
+const pct=h=>{let n=0;for(let i=0;i<30;i++)if(done(h,key(addD(now(),-i))))n++;return Math.round(n/30*100)};
+function streaks(h){
+  const ks=Object.keys(S.logs[h.id]||{}).filter(k=>done(h,k)).sort(),r=[];let s=null,p=null;
+  for(const k of ks){if(p&&key(addD(P(p),1))==k){s.e=k;s.n++}else{s={b:k,e:k,n:1};r.push(s)}p=k}
+  return r;
+}
+function modal(html,fn){
+  const m=document.createElement("div");m.className="ov";
+  m.innerHTML='<div class="md" role="dialog">'+html+'</div>';
+  m.onclick=e=>{if(e.target==m)m.remove()};
+  document.body.appendChild(m);fn&&fn(m);return m;
+}
+function ask(title,text,label,fn){
+  modal(`<h3>${title}</h3><p>${text}</p><div class="act"><button data-x>Annuler</button><button class="pri dng2" data-ok>${label}</button></div>`,m=>{
+    m.querySelector("[data-x]").onclick=()=>m.remove();
+    m.querySelector("[data-ok]").onclick=()=>{m.remove();fn()};
+  });
+}
+function numModal(h,k){
+  const v=val(h,k);
+  modal(`<h3>${esc(h.name)}</h3><p>${fd(k,{weekday:"long",day:"numeric",month:"long"})} · objectif ${h.target} ${esc(h.unit)}</p><input id="nv" type="number" step="any" inputmode="decimal" placeholder="Quantité (${esc(h.unit)})" value="${v==null?"":v}"><div class="act"><button class="dng" data-c>Effacer</button><button data-x>Annuler</button><button class="pri" data-ok>Valider</button></div>`,m=>{
+    const i=m.querySelector("#nv");setTimeout(()=>i.focus(),50);
+    const go=()=>{setVal(h,k,i.value===""?null:parseFloat(i.value));m.remove();render()};
+    m.querySelector("[data-ok]").onclick=go;
+    i.onkeydown=e=>{if(e.key=="Enter")go()};
+    m.querySelector("[data-c]").onclick=()=>{setVal(h,k,null);m.remove();render()};
+    m.querySelector("[data-x]").onclick=()=>m.remove();
+  });
+}
+function edit(h,k){
+  if(h.type=="bool"){setVal(h,k,val(h,k)?null:1);render()}else numModal(h,k);
+}
+function folderForm(f){
+  const n=!f;
+  modal(`<h3>${n?"Nouveau dossier":"Modifier le dossier"}</h3><input id="fn" placeholder="Nom du dossier" value="${n?"":esc(f.name)}"><div class="act">${n?"":'<button class="dng" data-d>Supprimer</button>'}<button data-x>Annuler</button><button class="pri" data-ok>Enregistrer</button></div>`,m=>{
+    const i=m.querySelector("#fn");setTimeout(()=>i.focus(),50);
+    const go=()=>{const v=i.value.trim();if(!v)return;if(n)S.folders.push({id:uid(),name:v,open:true});else f.name=v;save();m.remove();render()};
+    m.querySelector("[data-ok]").onclick=go;i.onkeydown=e=>{if(e.key=="Enter")go()};
+    m.querySelector("[data-x]").onclick=()=>m.remove();
+    if(!n)m.querySelector("[data-d]").onclick=()=>{m.remove();ask("Supprimer ce dossier ?","Les habitudes qu’il contient seront déplacées hors dossier.","Supprimer",()=>{S.habits.forEach(h=>{if(h.folder==f.id)h.folder=""});S.folders=S.folders.filter(x=>x!=f);save();render()})};
+  });
+}
+function habForm(h,fid){
+  const n=!h;
+  h=h||{name:"",type:"bool",unit:"",target:1,color:COLORS[0],folder:fid||""};
+  let type=h.type,color=h.color;
+  modal(`<h3>${n?"Nouvelle habitude":"Modifier l’habitude"}</h3><input id="fn" placeholder="Nom" value="${esc(h.name)}"><div class="seg"><button data-t="bool">Oui / Non</button><button data-t="num">Mesurable</button></div><div id="nf"><input id="fu" placeholder="Unité (g, km, min…)" value="${esc(h.unit)}"><input id="ft" type="number" step="any" placeholder="Objectif à atteindre" value="${h.target}"></div><div class="sw">${COLORS.map(c=>`<b data-c="${c}" style="background:${c}"></b>`).join("")}</div><select id="ff"><option value="">Sans dossier</option>${S.folders.map(f=>`<option value="${f.id}"${f.id==h.folder?" selected":""}>${esc(f.name)}</option>`).join("")}</select><div class="act"><button data-x>Annuler</button><button class="pri" data-ok>Enregistrer</button></div>`,m=>{
+    const sync=()=>{m.querySelectorAll("[data-t]").forEach(b=>b.classList.toggle("sel",b.dataset.t==type));m.querySelectorAll("[data-c]").forEach(b=>b.classList.toggle("sel",b.dataset.c==color));m.querySelector("#nf").style.display=type=="num"?"":"none"};
+    sync();
+    m.addEventListener("click",e=>{const t=e.target.dataset;if(t.t){type=t.t;sync()}if(t.c){color=t.c;sync()}});
+    m.querySelector("[data-x]").onclick=()=>m.remove();
+    m.querySelector("[data-ok]").onclick=()=>{
+      const name=m.querySelector("#fn").value.trim();if(!name)return;
+      const o={name,type,unit:m.querySelector("#fu").value.trim(),target:type=="num"?(parseFloat(m.querySelector("#ft").value)||1):1,color,folder:m.querySelector("#ff").value};
+      if(n)S.habits.push({id:uid(),...o});else Object.assign(h,o);
+      save();m.remove();render();
+    };
+  });
+}
+function cellHTML(h,k){
+  const v=val(h,k),d=done(h,k),c=`style="--c:${h.color}"`;
+  if(h.type=="bool")return `<div class="cell${d?" ok":""}" ${c} data-h="${h.id}" data-k="${k}">${d?"✓":"✕"}</div>`;
+  return `<div class="cell${d?" ok":""}" ${c} data-h="${h.id}" data-k="${k}"><b>${v==null?0:v}</b><small>${esc(h.unit)}</small></div>`;
+}
+function habRow(h,days,inF){
+  return `<div class="row"><div class="name${inF?" in":""}" data-open="${h.id}" style="color:${h.color}"><i class="ring" style="--c:${h.color};--p:${pct(h)}%"></i><span>${esc(h.name)}</span></div>${days.map(k=>cellHTML(h,k)).join("")}</div>`;
+}
+function home(){
+  const days=[0,1,2,3].map(i=>key(addD(now(),-i)));
+  let o=`<header><h1>Habitudes</h1><div><button data-newf title="Nouveau dossier" aria-label="Nouveau dossier">🗀</button><button data-newh title="Nouvelle habitude" aria-label="Nouvelle habitude">＋</button></div></header>`;
+  o+=`<div class="row cols"><span></span>${days.map(k=>`<span>${fd(k,{weekday:"short"}).replace(".","")}<br>${P(k).getDate()}</span>`).join("")}</div>`;
+  const loose=S.habits.filter(h=>!S.folders.some(f=>f.id==h.folder));
+  loose.forEach(h=>o+=habRow(h,days,false));
+  S.folders.forEach(f=>{
+    const hs=S.habits.filter(h=>h.folder==f.id);
+    o+=`<div class="${f.open?"":"shut"}"><div class="folder" data-f="${f.id}"><span class="chev">▾</span><span>${esc(f.name)}</span><small>${hs.length}</small><span class="sp"></span><button data-fa="${f.id}" aria-label="Ajouter une habitude">＋</button><button data-fm="${f.id}" aria-label="Options du dossier">⋯</button></div>`;
+    if(f.open){hs.forEach(h=>o+=habRow(h,days,true));if(!hs.length)o+=`<div class="in" style="color:var(--mut);padding:6px 22px 10px">Dossier vide</div>`}
+    o+=`</div>`;
+  });
+  if(!S.habits.length&&!S.folders.length)o+=`<div class="empty">Crée un dossier, puis ajoute tes premières habitudes.</div>`;
+  return o;
+}
+function detail(h){
+  const t=now(),ss=streaks(h),logs=S.logs[h.id]||{};
+  const cur=(ss.length&&(ss[ss.length-1].e==key(t)||ss[ss.length-1].e==key(addD(t,-1))))?ss[ss.length-1].n:0;
+  const total=Object.keys(logs).filter(k=>done(h,k)).length;
+  const m30=pct(h);
+  let sum=0;if(h.type=="num")sum=Object.values(logs).reduce((a,b)=>a+b,0);
+  let o=`<div class="back"><button data-back aria-label="Retour">←</button><h1 style="color:${h.color}">${esc(h.name)}</h1><button data-edit aria-label="Modifier">✎</button><button data-del aria-label="Supprimer">🗑</button></div>`;
+  o+=`<div class="sec">Aperçu</div><div class="stats"><div><b style="color:${h.color}">${m30}%</b><small>30 jours</small></div><div><b>${cur}</b><small>série en cours</small></div><div><b>${total}</b><small>jours validés</small></div><div><b>${h.type=="num"?Math.round(sum*10)/10:(ss.reduce((a,b)=>Math.max(a,b.n),0))}</b><small>${h.type=="num"?"total "+esc(h.unit):"record"}</small></div></div>`;
+  const dow=(t.getDay()+6)%7,start=addD(t,-dow-25*7);
+  let cells="";
+  for(let i=0;i<26*7;i++){
+    const d=addD(start,i),k=key(d);
+    if(d>t)cells+=`<i class="off"></i>`;
+    else{const v=val(h,k),on=done(h,k);
+      const st=on?`background:${h.color}`:(v>0?`background:${h.color}55`:"");
+      cells+=`<i class="${on?"on":""}" style="${st}" data-k="${k}">${d.getDate()}</i>`}
+  }
+  o+=`<div class="sec">Calendrier</div><div class="calw"><div class="cal" id="cal">${cells}</div><div class="wd">${["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"].map(x=>`<span>${x}</span>`).join("")}</div></div><p style="color:var(--mut);font-size:13px;margin:4px 0 0">Touche un jour pour ${h.type=="bool"?"valider ou annuler":"saisir la quantité"}.</p>`;
+  o+=`<div class="sec">Meilleures séries</div>`;
+  const top=[...ss].sort((a,b)=>b.n-a.n||(a.e<b.e?1:-1)).slice(0,10),mx=top.length?top[0].n:1;
+  o+=top.length?top.map(s=>`<div class="str"><span>${fd(s.b,{day:"numeric",month:"short",year:"numeric"})}</span><div><div class="bar" style="background:${h.color};width:${Math.max(12,s.n/mx*100)}%;margin:auto">${s.n}</div></div><span>${fd(s.e,{day:"numeric",month:"short",year:"numeric"})}</span></div>`).join(""):`<p style="color:var(--mut)">Aucune série pour l’instant.</p>`;
+  o+=`<div class="sec">Fréquence</div>`;
+  const mo=[];for(let i=11;i>=0;i--)mo.push(new Date(t.getFullYear(),t.getMonth()-i,1));
+  const cnt=Array.from({length:7},()=>Array(12).fill(0));let cm=1;
+  Object.keys(logs).forEach(k=>{if(!done(h,k))return;const d=P(k),mi=mo.findIndex(m=>m.getFullYear()==d.getFullYear()&&m.getMonth()==d.getMonth());if(mi>=0){const c=++cnt[(d.getDay()+6)%7][mi];if(c>cm)cm=c}});
+  o+=`<div class="freq" style="--c:${h.color}">`;
+  ["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"].forEach((n,r)=>{
+    cnt[r].forEach(c=>{const s=c?8+c/cm*20:3;o+=`<div><u style="width:${s}px;height:${s}px;${c?"":"opacity:.35"}"></u></div>`});
+    o+=`<div class="d">${n}</div>`;
+  });
+  mo.forEach(m=>o+=`<div class="l">${m.toLocaleDateString("fr-FR",{month:"narrow"})}</div>`);
+  o+=`<div class="l"></div></div>`;
+  return o;
+}
+function render(){
+  const a=document.getElementById("app");
+  const h=view.n=="detail"?S.habits.find(x=>x.id==view.id):null;
+  if(view.n=="detail"&&!h)view={n:"home"};
+  a.innerHTML=view.n=="detail"?detail(h):home();
+  const c=document.getElementById("cal");if(c)c.scrollLeft=c.scrollWidth;
+}
+document.getElementById("app").addEventListener("click",e=>{
+  const t=e.target.closest("[data-h],[data-open],[data-f],[data-fa],[data-fm],[data-newf],[data-newh],[data-back],[data-edit],[data-del],[data-k]");
+  if(!t)return;
+  const d=t.dataset,H=id=>S.habits.find(x=>x.id==id);
+  if(d.newf!==undefined)return folderForm();
+  if(d.newh!==undefined)return habForm();
+  if(d.fa)return habForm(null,d.fa);
+  if(d.fm)return folderForm(S.folders.find(f=>f.id==d.fm));
+  if(d.f){const f=S.folders.find(x=>x.id==d.f);f.open=!f.open;save();return render()}
+  if(d.open){view={n:"detail",id:d.open};render();return window.scrollTo(0,0)}
+  if(d.back!==undefined){view={n:"home"};return render()}
+  if(d.edit!==undefined)return habForm(H(view.id));
+  if(d.del!==undefined)return ask("Supprimer cette habitude ?","Tout l’historique sera perdu.","Supprimer",()=>{S.habits=S.habits.filter(x=>x.id!=view.id);delete S.logs[view.id];save();view={n:"home"};render()});
+  if(d.h)return edit(H(d.h),d.k);
+  if(d.k&&view.n=="detail"){const c=document.getElementById("cal"),sl=c.scrollLeft;edit(H(view.id),d.k);const c2=document.getElementById("cal");if(c2)c2.scrollLeft=sl}
+});
+render();
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){})</script>
+</body>
+</html>
